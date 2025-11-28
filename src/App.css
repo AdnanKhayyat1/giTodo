@@ -1,0 +1,516 @@
+/* Reset & Base */
+:root {
+  --bg-color: transparent;
+  /* Tokyo Night Palette */
+  --tn-bg: #1a1b26;
+  --tn-fg: #c0caf5;
+  --tn-blue: #7aa2f7;
+  --tn-cyan: #7dcfff;
+  --tn-magenta: #bb9af7;
+  --tn-green: #9ece6a;
+  --tn-orange: #e0af68;
+  --tn-red: #f7768e;
+  --tn-dark: #16161e;
+  
+  --text-color: var(--tn-fg);
+  --accent-color: var(--tn-blue);
+  --prompt-color: var(--tn-magenta);
+  --branch-color: var(--tn-cyan);
+  
+  --glass-bg: rgba(26, 27, 38, 0.7); /* Darker glass for Tokyo Night */
+  --glass-border: 1px solid rgba(122, 162, 247, 0.15); /* Subtle blue border */
+  --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--tn-bg);
+  color: var(--text-color);
+  font-family: 'JetBrains Mono', monospace;
+  overflow: hidden;
+}
+
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+  padding: 16px;
+  box-sizing: border-box;
+  gap: 12px;
+}
+
+/* Glass Panes */
+.glass-pane, .terminal-window {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: var(--glass-border);
+  border-radius: 12px;
+  box-shadow: var(--glass-shadow);
+  overflow: hidden;
+  transition: border-color 0.2s ease;
+}
+
+.glass-pane:hover, .terminal-window:hover {
+  border-color: rgba(122, 162, 247, 0.3);
+}
+
+/* Git Graph Pane (Top) */
+.graph-pane {
+  display: flex;
+  flex-direction: column;
+  transition: height 0.1s ease-out;
+  width: 100%;
+}
+
+/* Resizer Handle */
+.resizer {
+  height: 6px;
+  background: transparent;
+  cursor: row-resize;
+  width: 100%;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: background 0.2s;
+  border-radius: 3px;
+}
+
+.resizer:hover, .resizer.dragging {
+  background: rgba(122, 162, 247, 0.2);
+}
+
+.resizer::after {
+  content: '';
+  width: 40px;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+}
+
+/* Terminal Pane (Bottom) */
+.terminal-pane {
+  width: 100%;
+  /* The actual window style is on .terminal-window inside */
+}
+
+.terminal-window {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.terminal-header {
+  padding: 10px 16px;
+  background: rgba(0, 0, 0, 0.2);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  height: 32px;
+  box-sizing: border-box;
+}
+
+.pane-header {
+  padding: 10px 16px;
+  background: rgba(0, 0, 0, 0.2);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  height: 32px;
+  box-sizing: border-box;
+}
+
+.pane-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Loading Screen */
+.loading-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+}
+
+.loading-content {
+  text-align: center;
+  color: rgba(192, 202, 245, 0.6);
+}
+
+.loading-spinner-large {
+  width: 40px;
+  height: 40px;
+  margin: 0 auto 16px;
+  border: 3px solid rgba(122, 162, 247, 0.2);
+  border-top-color: var(--tn-blue);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.window-controls {
+  display: flex;
+  gap: 8px;
+  position: absolute;
+  left: 16px;
+}
+
+.control {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+.control:hover { transform: scale(1.1); }
+.control.red { background-color: var(--tn-red); }
+.control.yellow { background-color: var(--tn-orange); }
+.control.green { background-color: var(--tn-green); }
+
+.window-title, .pane-title {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.6);
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+
+.terminal-body {
+  flex: 1;
+  padding: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.output {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--tn-blue) transparent;
+}
+
+.log-line {
+  margin-bottom: 4px;
+  color: var(--tn-fg);
+}
+
+.input-line {
+  display: flex;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.prompt {
+  color: var(--tn-magenta);
+  margin-right: 10px;
+  font-weight: bold;
+}
+
+.input-wrapper {
+  position: relative;
+  flex: 1;
+  display: flex;
+}
+
+.terminal-window input {
+  background: transparent;
+  border: none;
+  color: var(--tn-fg);
+  font-family: inherit;
+  font-size: inherit;
+  width: 100%;
+  outline: none;
+  caret-color: var(--tn-blue);
+  z-index: 2;
+}
+
+.ghost-text {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: rgba(255, 255, 255, 0.2);
+  pointer-events: none;
+  z-index: 1;
+  white-space: pre;
+}
+
+/* Restore Button */
+.restore-btn {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--glass-bg);
+  border: var(--glass-border);
+  color: var(--tn-fg);
+  padding: 10px 24px;
+  border-radius: 20px;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  font-family: inherit;
+  font-weight: bold;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  transition: all 0.2s;
+}
+
+.restore-btn:hover {
+  background: rgba(122, 162, 247, 0.2);
+  transform: translateX(-50%) translateY(-2px);
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(122, 162, 247, 0.2);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(122, 162, 247, 0.4);
+}
+
+/* ========================================
+   React Flow Git Graph Styles
+   ======================================== */
+
+.git-graph-flow {
+  width: 100%;
+  height: 100%;
+  min-height: 200px;
+}
+
+/* Empty state */
+.empty-graph {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: rgba(192, 202, 245, 0.5);
+  text-align: center;
+  padding: 40px;
+}
+
+.empty-graph .empty-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+  opacity: 0.6;
+}
+
+.empty-graph h3 {
+  margin: 0 0 8px 0;
+  font-size: 18px;
+  color: var(--tn-fg);
+}
+
+.empty-graph p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.empty-graph code {
+  background: rgba(122, 162, 247, 0.15);
+  padding: 2px 8px;
+  border-radius: 4px;
+  color: var(--tn-cyan);
+}
+
+/* ========================================
+   Custom Commit Node Styles
+   ======================================== */
+
+.commit-node {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px 8px 8px;
+  background: rgba(26, 27, 38, 0.85);
+  border: 1px solid var(--node-color-dim, rgba(122, 162, 247, 0.3));
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  min-width: 180px;
+  backdrop-filter: blur(8px);
+}
+
+.commit-node:hover {
+  border-color: var(--node-color, var(--tn-blue));
+  box-shadow: 0 0 20px var(--node-color-dim, rgba(122, 162, 247, 0.3)),
+              0 4px 16px rgba(0, 0, 0, 0.3);
+  transform: scale(1.02);
+}
+
+.commit-node.selected {
+  border-color: var(--node-color, var(--tn-blue));
+  box-shadow: 0 0 24px var(--node-color-dim, rgba(122, 162, 247, 0.4)),
+              0 0 0 2px var(--node-color, var(--tn-blue)),
+              0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+.commit-node.completed {
+  opacity: 0.7;
+}
+
+.commit-node.completed .commit-message {
+  text-decoration: line-through;
+}
+
+/* Commit dot visualization */
+.commit-dot {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dot-outer {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2.5px solid;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.commit-node:hover .dot-outer {
+  transform: scale(1.2);
+  box-shadow: 0 0 12px var(--node-color);
+}
+
+.dot-inner {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* Commit information */
+.commit-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.commit-message {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
+}
+
+.commit-hash {
+  font-size: 10px;
+  color: rgba(192, 202, 245, 0.4);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.commit-branches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.branch-tag {
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: bold;
+  border: 1px solid;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* ========================================
+   React Flow Controls & MiniMap
+   ======================================== */
+
+.flow-controls {
+  background: rgba(26, 27, 38, 0.9) !important;
+  border: 1px solid rgba(122, 162, 247, 0.3) !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+}
+
+.flow-controls button {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(122, 162, 247, 0.15) !important;
+  color: var(--tn-fg) !important;
+  width: 28px !important;
+  height: 28px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.flow-controls button:last-child {
+  border-bottom: none !important;
+}
+
+.flow-controls button:hover {
+  background: rgba(122, 162, 247, 0.2) !important;
+}
+
+.flow-controls button svg {
+  fill: var(--tn-fg) !important;
+}
+
+.flow-minimap {
+  border-radius: 8px !important;
+  overflow: hidden;
+}
+
+/* React Flow edge styles */
+.react-flow__edge-path {
+  stroke-linecap: round;
+}
+
+/* React Flow selection box */
+.react-flow__selection {
+  background: rgba(122, 162, 247, 0.1);
+  border: 1px dashed var(--tn-blue);
+}
+
+/* Hide default React Flow attribution */
+.react-flow__attribution {
+  display: none !important;
+}
+
+/* React Flow handle styles */
+.react-flow__handle {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.commit-node:hover .react-flow__handle,
+.commit-node.selected .react-flow__handle {
+  opacity: 1;
+}
